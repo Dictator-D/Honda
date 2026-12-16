@@ -1,0 +1,316 @@
+Act as a Principal Mobile Game Systems Architect, Lead Gameplay & Physics Engineer, Technical Art Director, and Audio Systems Designer.
+
+SECTION 0: EXECUTIVE MISSION & STRICT ZERO-REGRESSION CONTRACT
+We are upgrading our existing Iranian Honda CG 125 mobile web motorcycle game by building a complete, deeply functional, pixel-accurate GARAGE SYSTEM, LIVE TUNING & UPGRADE WORKSHOP, REAL PERSISTENT ECONOMY, and CINEMATIC GARAGE-EXIT 3-SECOND LAUNCH MECHANIC using the four attached reference images.
+
+STRICT ZERO-REGRESSION GUARDRAILS (DO NOT BREAK ANYTHING THAT ALREADY WORKS):
+- Preserve 100% of existing working Stage 1 gameplay systems without regressions:
+  * Planck.js motorcycle physics, step-free road surface, balanced CG 125 baseline speed and jump arcs, zero wheel clipping, elastic tire squash, and hard-stop suspension travel limits.
+  * Both Rear Wheelie ("تک‌چرخ عقب") and Front Wheelie / Stoppie ("تک‌چرخ جلو") stunt systems.
+  * Airborne cinematic slow-motion, wider landing camera, and tiered offline Persian air voice lines.
+  * Compact non-obstructive bottom cockpit HUD (analog speedometer, fuel arc, throttle, brake, lean-back, lean-forward) and top telemetry bar.
+  * Layered 2.5D pass-through Checkpoint Gates ("ثبت زمان / CHECKPOINT"), authentic weathered painted/carved roadside milestone stones (50m, 100m, 150m, 200m, 250m), and exact 0/300m relative distance origin.
+  * Edge-to-edge wide covered Finish Line Gate ("خط پایان / پایان مرحله") with fences, Jersey barriers, guard booth, locked victory camera, automated ride-through animation, and zero-cutoff single-sentence Persian victory dialogue.
+  * Offline retro 1980s Iranian dynamic music manager with smooth voice/crash ducking, modular Honda exhaust synthesizer, centered full-frame character cards (zero cropping), slam-down + 200ms screen-shake Victory/Defeat overlays, and zero-latency asset preloading.
+
+STRICT SCOPE BOUNDARY (GARAGE SYSTEM ONLY, ZERO FAKE LOBBY BUTTONS):
+- Focus EXCLUSIVELY on the Garage System, Tuning/Upgrades/Live Physics/Game Settings Workshop, Persistent Coin/Upgrade Economy, and Garage-Exit 3-Second Launch Flow.
+- DO NOT build the Stage Map, Season 2, Leaderboard, Rider/Helmet Shop, Bike Dealership ("موتورخانه"), or Wheelie Challenge modes yet.
+- Even though Reference Image 2 shows extra lobby buttons on the left ("موتورخانه", "راننده و کلاه", "مراحل فصل ۱", "جدول رده‌بندی", "چالش تک‌چرخ", "فصل دوم"), DO NOT render dead, disabled, or placeholder buttons. EVERY SINGLE BUTTON, TAB, SLIDER, CALLOUT, AND COUNTER rendered anywhere in the Garage MUST BE 100% GENUINELY FUNCTIONAL.
+
+SECTION 1: ATTACHED REFERENCE IMAGE MANIFEST & ZERO-LATENCY ASSET PIPELINE
+Map the four attached reference images with exact visual fidelity and pre-decode ALL of them during the startup Asset Preloader (img.decode() + offscreen canvas / ImageBitmap cache) BEFORE revealing the Garage screen so there is ZERO pop-in, ZERO flash, and instant native-app responsiveness:
+
+1. IMAGE A (Clean Garage Interior Background - "تعمیرگاه موتور / تنظیم موتور / لوازم یدکی هوندا"):
+   - Used as the live full-bleed background canvas of the GARAGE HOME HUB (Screen 1).
+   - Preserves the authentic Iranian repair shop atmosphere: brick walls, upper industrial windows with warm sunset shafts, pegboards, red/blue oil drums, kettle on picnic gas stove, Persian rug on the concrete floor, and open rolled-up metal shutter door on the far right revealing the dusty street outside.
+   - Apply subtle living environmental polish on top of this background (rendered cheaply on canvas): soft drifting sunlit dust motes in the light beam near the right shutter door, gentle faint steam wisps rising from the metal kettle on the right, and soft idle exhaust smoke puffs from the parked Honda CG 125 muffler.
+
+2. IMAGE B (Garage Composition & UI Aesthetic Reference):
+   - Used strictly as the VISUAL DESIGN & COMPOSITION BLUEPRINT for Screen 1 (Garage Home Hub):
+     * Positioning, scale, lighting, and grounded contact shadow of the curly-haired rider seated on the Honda CG 125 in the center of the garage facing RIGHT toward the open shutter door.
+     * Frosted dark-charcoal glass UI cards with thin warm-metallic borders, crisp RTL Persian typography, glowing amber/gold primary CTA button ("شروع رانندگی"), top frosted pill bar, and live vehicle stat card ("کلاسیک • HONDA CG 125").
+   - IMPORTANT: Never paste Image B directly as a static screenshot with baked-in text! Render the clean Image A background + live interactive bike/rider sprite + real crisp responsive HTML/CSS/Canvas UI overlays matching Image B's exact color palette, glassmorphism, border highlights, and proportions.
+
+3. IMAGE C (Tuning & Upgrades Showcase Reference - "تنظیمات و تیونینگ موتور"):
+   - Used as the exact VISUAL & FUNCTIONAL BLUEPRINT for Screen 2 (Tuning, Upgrades & Settings Workshop):
+     * Left showcase zone: Cleanly display the zoomed-in hero Honda CG 125 on its rear paddock stand inside the dimly lit garage background (with NO baked-in duplicate text, cleanly rendering the showcase bike view with live interactive SVG/HTML leader lines and clickable part badges).
+     * Right dark glass control panel: Exact visual language of dark matte translucent glass, warm gold active indicators, 5-pip square upgrade meters, clean sliders with numeric unit readouts, and crisp bottom action bar.
+
+4. IMAGE D (Exterior Garage Exit Launch Bay):
+   - Used as the PHYSICAL, LAYERED STARTING ZONE of Stage 1 anchored directly to the left of START_X = 0m:
+     * On the far left sits the exterior concrete facade of the exact same repair shop with its rolled-up shutter door (showing the red/blue drums and kettle inside) and concrete ramp sloping smoothly down onto the asphalt road.
+     * Right side blends seamlessly into the Stage 1 asphalt road, guardrails, utility poles, and desert sunset horizon with ZERO harsh seams or abrupt cutoffs.
+     * Depth-layer the exterior shutter doorframe cleanly so the Honda CG 125 physically drives OUT from inside the dark interior bay (passing BEHIND the front shutter frame/wall edge) down the concrete ramp onto the 0m Start Line.
+
+SECTION 2: PERSISTENT DATA ARCHITECTURE, REAL ECONOMY & STATE MACHINE
+Create a single authoritative, versioned state manager persisted in localStorage under the key "cg125_garage_save_v1" with strict schema validation and safe fallback defaults:
+
+DEFAULT SAVE OBJECT STRUCTURE:
+- version: 1
+- playerName: "حسین"
+- coins: 2500
+- bestStage1TimeMs: null
+- bestWheelieMeters: 0
+- upgrades:
+  * engine: 1 (integer 1 to 5)
+  * suspension: 1 (integer 1 to 5)
+  * tires: 1 (integer 1 to 5)
+  * exhaust: 1 (integer 1 to 5)
+- livePhysics:
+  * motorTorque: 210 (range 100 to 400)
+  * springFrequency: 4.4 (range 2.0 to 8.0)
+  * tireFriction: 1.50 (range 0.8 to 2.5)
+  * airControl: 240 (range 50 to 500)
+- settings:
+  * masterVolume: 0.85
+  * musicVolume: 0.70
+  * sfxVolume: 0.90
+  * voiceVolume: 1.00
+  * muted: false
+  * hudScale: 1.0
+  * hudOpacity: 0.92
+  * showFps: true
+  * cameraShake: true
+  * haptics: true
+
+ECONOMY RULES (100% REAL, ZERO FAKE NUMBERS):
+- First-time players start with 2,500 starter coins so they can immediately test upgrading parts in the Garage on their very first session.
+- Every gold coin collected during Stage 1 gameplay (plus Stage Clear bonus coins: +150 for 1 star, +300 for 2 stars, +500 for 3 stars, plus stunt bonuses for Rear/Front Wheelies) is IMMEDIATELY added to the player's persistent coins balance and saved to localStorage when finishing, retrying, or returning to Garage (strictly guarded against double-counting).
+- Spending coins on any upgrade deducts the exact cost from coins, updates upgrades[part], persists immediately to localStorage, plays a crisp cash/wrench mechanical upgrade SFX, triggers a brief golden floating "-X سکه" feedback animation, and recalculates real bike physics and stat bars immediately.
+- Format all displayed Persian numbers cleanly with thousand separators (e.g., "۲,۵۰۰ سکه").
+
+GLOBAL APPLICATION STATE MACHINE:
+- PRELOADING: Preloads & decodes every image and audio buffer; shows clean minimal dark loading bar with Honda emblem until 100% ready.
+- GARAGE_HOME: Screen 1 (Image A background + idle rider on CG 125 + live stat card + functional Garage buttons + Start CTA).
+- GARAGE_WORKSHOP: Screen 2 (Tuning, Upgrades, Live Physics & Game Settings Workshop).
+- GARAGE_EXIT_TRANSITION: Short cinematic roll-out sequence where the rider revs the engine inside the garage, drives right through the open shutter door, and the camera smoothly wipes/tracks outside to Image D anchored at Stage 1 0m.
+- LAUNCH_COUNTDOWN: Bike emerges down the exterior garage ramp onto the 0m Start Line, controls unlock, and the mandatory 3.0-SECOND LAUNCH-OR-LOSE timer runs.
+- PLAYING: Active 300m Stage 1 physics gameplay (zero regressions).
+- PAUSED: Pause overlay with Resume, Retry, Settings shortcut, and Return to Garage ("بازگشت به گاراژ").
+- VICTORY: Locked finish-gate camera, ride-through, single-sentence Persian victory voice line, slam-down Stage Clear overlay with real earned coins added to bank, Retry, and Return to Garage ("بازگشت به گاراژ").
+- DEFEAT_CRASH: Standard crash / out-of-fuel slam-down Defeat overlay with Resting & Repair rider card, Retry, and Return to Garage ("بازگشت به گاراژ").
+- DEFEAT_LAUNCH_TIMEOUT: Dedicated 3-second stall/no-launch slam-down Defeat overlay with unique Persian failure explanation, Resting & Repair rider card, Retry (fast re-launch at garage exit), and Return to Garage ("بازگشت به گاراژ").
+
+SECTION 3: SCREEN 1 - GARAGE HOME HUB (PIXEL-BY-PIXEL SPECIFICATION)
+Design Screen 1 for landscape mobile viewports (16:9 to 21:9, full env(safe-area-inset-*) support, RTL Persian layout, zero page scroll, zero overlap at any aspect ratio):
+
+1. BACKGROUND & LIVE HERO STAGE (FULL VIEWPORT):
+   - Render Image A scaled with cover anchored to the bottom-center so the concrete garage floor and right-hand open shutter door are always properly framed.
+   - Place the live articulated Honda CG 125 + curly-haired rider (Riding Posture ready on the seat, facing RIGHT toward the open shutter door) cleanly on the concrete floor at roughly x = 48% of viewport width, tires resting firmly on the floor line (y around 78% from top) with a soft dark elliptical ground contact shadow directly underneath both tires.
+   - Idle life animations:
+     * Gentle engine idle micro-vibration on the bike chassis (+/- 0.6px rhythmic buzz synced to a soft, warm low-RPM idle exhaust thump if sound is unmuted).
+     * Subtle rider breathing/head slight motion looking forward toward the open garage door.
+     * Periodic translucent gray-white exhaust smoke rings puffing gently backward from the chrome muffler tip.
+     * Interactive Easter Egg: Tapping directly on the Honda CG 125 in the garage triggers a playful throttle blip, brightens the headlight briefly, puffs extra exhaust smoke, and pops a quick fun rider bubble ("آماده‌ای حاجی؟ بزن بریم!").
+
+2. TOP UTILITY BAR (HEIGHT ~44px, PINNED TO TOP SAFE AREA, 12px MARGIN):
+   - LEFT CLUSTER (horizontal flex row, 8px gap, dark frosted glass pills rgba(18, 20, 24, 0.78) with 1px solid rgba(255, 255, 255, 0.14) border and backdrop-filter blur 10px):
+     * Audio Mute/Unmute Toggle icon button (reflects and updates settings.muted).
+     * Settings Gear icon button (jumps straight into Workshop Tab 3: "تنظیمات بازی").
+     * Fullscreen Toggle pill button ("تمام‌صفحه" + expand/compress icon, genuinely calls Fullscreen API with clean fallback).
+   - CENTER BADGE:
+     * Sleek angled trapezoidal dark frosted header pill reading "تعمیرگاه هوندا ۱۲۵ • مرحله ۱" in crisp warm-white Persian font.
+   - RIGHT CLUSTER (horizontal flex row, 8px gap):
+     * Live Coin Balance pill: glowing gold coin icon + live formatted coin count (e.g., "۲,۵۰۰ سکه"), animating smoothly with a count-up/count-down tick whenever coins change.
+     * Player Profile pill: small rider icon + "حسین" (editable on tap via a clean tiny inline prompt if the player wants to change their name, saved to localStorage).
+
+3. LEFT ACTION DOCK (ONLY REAL, WORKING GARAGE ACTIONS, VERTICAL STACK ON LEFT EDGE):
+   - Positioned neatly along the left safe margin (left: 16px, vertically centered around 32% to 64%, width clamp(165px, 21vw, 215px), 10px vertical gap).
+   - Dark frosted glass buttons matching Image B's exact look (warm amber icon on the right side for RTL, bold white Persian text, subtle press scale 0.97 + tactile click SFX):
+     1. "تیونینگ و ارتقا" (Wrench + Screwdriver gold icon) -> Opens Screen 2 (GARAGE_WORKSHOP) on Tab 1 ("ارتقای قطعات"). Also displays a subtle pulsing gold notification dot ONLY when the player currently has enough coins to afford at least one available upgrade!
+     2. "تنظیمات فیزیک LIVE" (Sliders/Gear gold icon) -> Opens Screen 2 directly on Tab 2 ("تنظیمات فیزیک LIVE").
+     3. "تنظیمات بازی" (Audio/Controls icon) -> Opens Screen 2 directly on Tab 3 ("تنظیمات بازی").
+   - ZERO fake lobby buttons! Clean, uncluttered, letting the repair shop wall ("لوازم یدکی هوندا", "تنظیم موتور", "تعمیرگاه موتور") breathe visually.
+
+4. RIGHT-OF-BIKE LIVE VEHICLE STAT CARD (EXACTLY MATCHING IMAGE B):
+   - Positioned cleanly to the right of the Honda handlebars (right: clamp(16px, 5vw, 56px), top: 28%, width clamp(185px, 23vw, 240px)), dark frosted glass card with 12px radius and subtle gold top accent.
+   - Header: "کلاسیک • HONDA CG 125" (warm gold accent for "کلاسیک", crisp white for "HONDA CG 125").
+   - Three live, dynamically calculated horizontal progress bars (dark track, glowing orange-to-gold gradient fill, smooth CSS width transition when upgrades or live physics change):
+     * "سرعت" (Speed): computed live from Engine upgrade level + Motor Torque slider.
+     * "شتاب" (Acceleration): computed live from Exhaust upgrade level + Engine level + Tire Friction.
+     * "تعادل" (Balance): computed live from Suspension upgrade level + Spring Frequency + Air Control slider.
+   - Small subtle footer row inside the stat card showing total upgrade power badge, e.g., "سطح کلی موتور: ۴ / ۲۰".
+
+5. BOTTOM CENTER PRIMARY LAUNCH CTA (EXACTLY MATCHING IMAGE B):
+   - Centered horizontally at the bottom safe area (bottom: 14px).
+   - Bold glowing golden-amber gradient pill button (min-width clamp(200px, 26vw, 260px), height clamp(50px, 12vh, 62px), border-radius 14px, warm inner bevel highlight, soft ambient amber drop shadow, gentle breathing sheen animation):
+     * Main label: "شروع رانندگی" (bold dark charcoal text for razor-sharp contrast) + crisp play triangle icon.
+     * Sub-label underneath: "خروج از گاراژ • مسیر ۳۰۰ متری"
+   - Tapping "شروع رانندگی" immediately triggers the GARAGE_EXIT_TRANSITION sequence!
+
+SECTION 4: SCREEN 2 - TUNING, UPGRADES & SETTINGS WORKSHOP (PIXEL-BY-PIXEL)
+Layout matches Image C with surgical RTL precision, responsive for all mobile landscape screens with ZERO overflow or tiny unreadable text:
+
+TOP BAR (PINNED ABOVE WORKSHOP, HEIGHT ~40px):
+- Right-aligned cluster of dark frosted glass pills matching Image C:
+  * Sound Toggle pill: "صدا: روشن" / "صدا: خاموش" (speaker icon, genuinely toggles audio).
+  * Fullscreen pill: "تمام‌صفحه" (genuinely toggles fullscreen).
+  * Live Coin Balance pill: gold coin icon + live formatted saved coin count (e.g., "۲,۵۰۰ سکه").
+
+TWO-COLUMN SPLIT BODY (FULL REMAINING HEIGHT):
+
+COLUMN 1 (LEFT ~43% WIDTH): INTERACTIVE HONDA CG 125 SHOWCASE STAGE
+- Background: Clean dark studio-lit version of the garage interior (matching Image C's moody dramatic garage spotlighting, blurred slightly so the motorcycle pops sharply).
+- Hero Visual: High-resolution isolated Honda CG 125 mounted on its rear paddock stand centered cleanly in the left column with subtle warm rim light and floor shadow.
+- FOUR INTERACTIVE PART CALLOUTS (EXACTLY LIKE IMAGE C):
+  * Crisp thin white/warm-gold angled SVG leader lines with glowing dot anchors pointing accurately to the exact physical components on the motorcycle:
+    1. "انجین" -> points to the engine cylinder/crankcase under the red fuel tank.
+    2. "کمک‌فنر" -> points to the chrome rear coil shock absorber.
+    3. "اگزوز" -> points to the chrome horizontal exhaust muffler pipe.
+    4. "تایر" -> points to the front tire / rim.
+  * INTERACTIVITY (NOT STATIC TEXT):
+    * Each callout label is clickable/tappable and shows its mini level badge (e.g., "انجین • Lv 1").
+    * Tapping a callout automatically activates Tab 1 ("ارتقای قطعات") and briefly highlights the matching upgrade card on the right with a golden border pulse.
+    * Upgrading a part on the right triggers a bright golden spark burst + subtle scale pop right on that exact anchor dot on the motorcycle, accompanied by a satisfying ratchet/wrench mechanical sound effect!
+- COMPACT LIVE STAT STRIP AT BOTTOM OF LEFT SHOWCASE:
+  * Shows mini real-time "سرعت", "شتاب", "تعادل" bars so the player immediately sees the numeric/visual impact of every upgrade and slider move without leaving the Workshop!
+
+COLUMN 2 (RIGHT ~55% WIDTH): DARK GLASS WORKSHOP PANEL ("تنظیمات و تیونینگ موتور")
+- Rounded dark charcoal glass container (rgba(20, 23, 28, 0.90), border 1px solid rgba(255, 255, 255, 0.14), border-radius 16px, subtle drop shadow).
+- Panel Header: Centered bold white Persian title "تنظیمات و تیونینگ موتور".
+- THREE SEGMENTED TABS DIRECTLY BELOW HEADER (EXACTLY MATCHING IMAGE C, FULL RTL):
+  1. "ارتقای قطعات" (Wrench icon)
+  2. "تنظیمات فیزیک LIVE" (Gear icon)
+  3. "تنظیمات بازی" (Controls/Wrench icon)
+  - Active tab has crisp bright border, warm gold icon, and elevated dark-slate fill; switching tabs is instant with zero lag and clean scrollable inner body (overflow-y auto with sleek thin scrollbar so even compact 360px-tall phone screens NEVER cut off any button).
+
+TAB 1 CONTENT: "ارتقای قطعات" (PART UPGRADES)
+Four richly styled horizontal upgrade rows stacked cleanly (10px gap), matching Image C's exact layout:
+1. "انجین (قدرت و گشتاور)"
+   - 5 square level pips (filled warm gold for owned levels, hollow dark border for locked levels) + X/5 counter.
+   - Upgrade Costs by target level: Lv 1->2: 600, Lv 2->3: 1,200, Lv 3->4: 2,200, Lv 4->5: 3,800.
+   - Real Physics Impact per level: Raises base engine power & top speed multiplier (+7% top speed and +10% torque ceiling per level; unlocks stronger hill-climb and wheelie punch).
+2. "کمک‌فنر (تعادل و فرود)"
+   - 5 square level pips + X/5 counter.
+   - Upgrade Costs: Lv 1->2: 450, Lv 2->3: 800, Lv 3->4: 1,600, Lv 4->5: 2,800.
+   - Real Physics Impact per level: Improves Planck suspension damping ratio (+12% landing shock absorption per level), reduces unwanted post-jump bounce, and widens the Rear/Front Wheelie angular stabilization sweet spot so stunts feel butter-smooth.
+3. "تایر (چسبندگی و اصطکاک)"
+   - 5 square level pips + X/5 counter.
+   - Upgrade Costs: Lv 1->2: 550, Lv 2->3: 1,100, Lv 3->4: 1,900, Lv 4->5: 3,200.
+   - Real Physics Impact per level: Increases effective rear and front tire friction coefficient (+0.12 u per level), reduces wheelspin on steep desert climbs, and gives sharper bite for Front Wheelie (Stoppie) control.
+4. "اگزوز (شتاب و صدا)"
+   - 5 square level pips + X/5 counter.
+   - Upgrade Costs: Lv 1->2: 500, Lv 2->3: 900, Lv 3->4: 1,700, Lv 4->5: 3,000.
+   - Real Physics Impact per level: Increases low-end launch torque & throttle response (+9% acceleration snappiness per level), unlocks richer/deeper harmonic resonance & occasional crisp exhaust pop/backfire spark on throttle cut in the Web Audio Honda exhaust synthesizer!
+
+UPGRADE BUTTON BEHAVIOR (ON EVERY ROW):
+- Pill button on the left side (RTL end) matching Image C: "ارتقا (۱,۲۰۰ سکه)" with warm gold border.
+- If level === 5: Turns into crisp emerald-tinted badge "حداکثر ✓" (non-clickable).
+- If coins < cost: Visually dimmed with subtle red cost tint; tapping it plays a short dull error buzz, gently shakes the button, and shows a crisp toast: "سکه کافی نیست! تو جاده سکه جمع کن حاجی!".
+- If coins >= cost: Deducts exact coins, increments level, auto-saves to localStorage, flashes the matching callout dot on the left Honda showcase, plays mechanical wrench + coin chime SFX, updates the live stat bars immediately, and shows a crisp toast: "ارتقا انجام شد!".
+
+TAB 2 CONTENT: "تنظیمات فیزیک LIVE" (REAL-TIME PHYSICS TUNING SLIDERS)
+Four precision sliders matching Image C's exact labels, ranges, and units, EVERY SINGLE ONE genuinely wired directly into the Planck.js motorcycle physics constants (combined cleanly with Part Upgrade bonuses):
+1. "گشتاور موتور (Motor Torque)"
+   - Range: 100 to 400 (step 5), live readout on left in monospace white: e.g., 240 N·m.
+   - Real Physics Binding: Directly scales the rear wheel Planck motor torque / acceleration impulse.
+2. "نرمی کمک‌فنر (Spring Frequency)"
+   - Range: 2.0 to 8.0 (step 0.1), live readout: e.g., 4.4 Hz.
+   - Real Physics Binding: Directly sets the Planck wheel joint spring frequency (frequencyHz) on front fork and rear shock while maintaining strict zero-clipping hard-stop limits!
+3. "اصطکاک تایر (Tire Friction)"
+   - Range: 0.8 to 2.5 (step 0.05), live readout: e.g., 1.65 μ.
+   - Real Physics Binding: Directly sets the Planck wheel fixture friction coefficient (setFriction) on both tires.
+4. "تعادل در هوا (Air Control)"
+   - Range: 50 to 500 (step 10), live readout: e.g., 250.
+   - Real Physics Binding: Directly scales forward/backward mid-air pitch torque responsiveness and angular control authority during jumps and wheelies.
+- Include a compact info note at the bottom of Tab 2: "تمام تغییرات فیزیک به صورت زنده روی هندلینگ هوندا در جاده اعمال می‌شوند."
+
+TAB 3 CONTENT: "تنظیمات بازی" (GAME SETTINGS)
+Clean, real, working controls persisted to localStorage and applied immediately across the entire game:
+- Audio Mixers (4 smooth sliders):
+  * "صدای کل (Master)": 0% to 100%
+  * "موزیک دهه شصتی": 0% to 100%
+  * "صدای موتور و افکت‌ها": 0% to 100%
+  * "دیالوگ‌های راننده": 0% to 100%
+- Cockpit HUD Ergonomics (2 smooth sliders):
+  * "اندازه دکمه‌های کاکپیت": 80% to 120% (genuinely scales bottom Gas/Brake/Lean buttons in gameplay while keeping speedometer non-obstructive!).
+  * "شفافیت دکمه‌ها": 55% to 100% (genuinely sets bottom HUD button opacity in gameplay).
+- Toggles (3 crisp switches):
+  * "نمایش شمارنده FPS": On/Off (shows/hides the FPS readout in the top gameplay bar).
+  * "لرزش دوربین و ضربه‌ها": On/Off (toggles slam-down screen shake & landing thump shake).
+  * "لرزش گوشی (ویبره)": On/Off (uses navigator.vibrate subtly on button presses, upgrades, crashes, and stall timeout where supported).
+
+PINNED FOOTER ACTION BAR (ALWAYS VISIBLE AT BOTTOM OF RIGHT PANEL, MATCHING IMAGE C)
+Four crisp buttons in one clean RTL row:
+1. "ذخیره تنظیمات" (Green-outlined pill with save icon): Immediately persists all live physics and game settings to localStorage, plays confirmation chime, and shows crisp toast "تنظیمات با موفقیت ذخیره شد!".
+2. "ریست به پیش‌فرض" (Dark neutral pill with undo/reset icon): Resets livePhysics sliders and settings back to the balanced factory defaults (NEVER wipes the player's coins or purchased Part Upgrades!), updates sliders immediately, and shows toast "تنظیمات به حالت پیش‌فرض برگشت.".
+3. "کپی کد تنظیمات JSON" (Dark neutral pill with copy icon): Serializes the active bike upgrade levels + live physics tuning + settings into pretty-printed JSON, copies it to clipboard via navigator.clipboard.writeText (with a clean fallback text-select box if clipboard permissions are blocked on mobile webview), and shows toast "کد تنظیمات JSON کپی شد!".
+4. "بازگشت" (Dark pill with back arrow): Smoothly closes the Workshop and returns to Screen 1 (GARAGE_HOME) with all updated stats reflected live.
+
+SECTION 5: CINEMATIC GARAGE-TO-ROAD EXIT SEQUENCE (SEAMLESS 2.5D DEPTH)
+Make the transition from pressing "شروع رانندگی" in the Garage to hitting the Stage 1 asphalt feel unforgettable, seamless, and 100% physically grounded:
+
+PHASE 1: INSIDE-GARAGE IGNITION & ROLL-OUT (~0.85 seconds, GARAGE_EXIT_TRANSITION)
+- The instant the player taps "شروع رانندگی" on Screen 1:
+  * Smoothly slide/fade out the Garage Home UI cards (0.22s).
+  * Play a punchy Honda CG 125 kick-start / engine rev-up audio burst + short energetic rider voice cue (e.g., "بزن بریم حاجی!").
+  * The Honda CG 125 shifts forward off idle, puffs a thicker plume of warm exhaust smoke, and accelerates smoothly to the right across the concrete floor straight INTO the bright open rolled-up shutter door on the right edge of Image A.
+  * As the bike enters the bright doorway, perform a smooth directional camera wipe / warm sunlight bloom transition (0.28s) into the Exterior Launch Zone.
+
+PHASE 2: EXTERIOR GARAGE EXIT ANCHORED TO STAGE 1 0m (USING IMAGE D)
+- Anchor the Exterior Garage building (Image D: concrete building wall, rolled-up shutter door with red/blue barrels and kettle visible inside, concrete exit ramp) permanently at the far-left origin of the Stage 1 world (x = START_X - 9m to x = START_X).
+- Depth-Layering for Authentic 2.5D Emergence:
+  * Background Layer (behind bike): Garage interior shadow cavity, red/blue oil drums, kettle, hanging tool cabinet, concrete exit ramp, roadside guardrails, utility poles, and seamless transition into the Stage 1 desert mountain parallax.
+  * Road Layer: Concrete garage apron blending smoothly with zero hard seam into the Stage 1 asphalt road right at the crisp white Start Line (START_X = 0m).
+  * Foreground Layer (in front of bike): The outer right-side concrete doorframe column and rolled-up metal shutter casing so the Honda CG 125 physically drives OUT from inside the building into open daylight!
+- Short Automated Roll-Out onto the Start Pad (~0.55 seconds):
+  * The motorcycle rolls cleanly out of the shutter doorway down the gentle concrete ramp and settles smoothly onto the 0m asphalt Start Line (0/300m on HUD, 0000 on odometer), idling steadily with front and rear tires planted squarely on the asphalt.
+  * Immediately slide in the compact gameplay Cockpit HUD and transition directly into LAUNCH_COUNTDOWN!
+
+SECTION 6: THE MANDATORY 3-SECOND LAUNCH-OR-LOSE MECHANIC (EXACT STATE MACHINE)
+This is a signature core mechanic. Execute it with razor-sharp precision, fair clarity, and authentic Iranian personality:
+
+1. ACTIVATION TRIGGER:
+   - The EXACT millisecond the motorcycle finishes rolling out of the garage ramp onto the 0m Start Line and player controls become active, enter LAUNCH_COUNTDOWN with launchTimer = 3.00 seconds.
+   - While launchTimer is counting down, the Stage 1 completion stopwatch remains at 00:00.00 and fuel does NOT burn until the bike actually launches!
+
+2. VISUAL & AUDIO FEEDBACK DURING THE 3-SECOND WINDOW:
+   - Display a sleek, high-contrast, non-obstructive circular countdown badge centered cleanly above the rider / upper-middle screen (never covering the motorcycle):
+     * Animated radial SVG countdown ring shrinking smoothly from 3.0s to 0.0s, color shifting cleanly: warm gold (3.0s - 2.0s) -> bright orange (2.0s - 1.0s) -> pulsing urgent crimson red (1.0s - 0.0s).
+     * Bold center numeral: ۳ -> ۲ -> ۱ with crisp pop scale on each whole-second tick.
+     * Clear Persian prompt pill directly beneath the ring: "دستت رو بذار روی گاز! حرکت کن!" (shifting at 1.2s left to urgent pulsing "زود باش حاجی! الان خاموش می‌شه!").
+     * Subtle glowing golden pulse ring around the bottom-right Gas ("گاز") throttle button so the player's thumb knows instantly where to touch!
+   - Audio cues:
+     * Crisp ticking countdown beat at 3, 2, 1 (higher urgency pitch at 1).
+     * If launchTimer drops below 1.6s and the player still hasn't touched Gas, fire a quick impatient Persian rider line (with music ducking): "چرا وایسادی حاجی؟ گاز بده!".
+
+3. VALID LAUNCH (SUCCESSFUL START -> PLAYING):
+   - Triggered the instant the player actively presses/holds the Gas ("گاز") button (touch or keyboard D / ArrowRight / Space / Up) AND the motorcycle begins rolling forward cleanly (throttleActive && (bikeX - START_X >= 0.8m || forwardSpeed >= 1.8 m/s)).
+   - Immediately cancel LAUNCH_COUNTDOWN -> switch to PLAYING:
+     * Pop a crisp, fast emerald flash badge "حرکت!" (0.5s fade-up), play a punchy launch whistle/rev chime, start the Stage 1 race timer, and let the player ride seamlessly down the 300m desert sunset course while the garage building scrolls smoothly off-screen to the left!
+   - Keep an invisible soft back-wall bumper right inside the garage doorway (START_X - 1.5m) during LAUNCH_COUNTDOWN and PLAYING so the player cannot accidentally reverse back inside the closed garage wall.
+
+4. TIMEOUT FAILURE (3.0 SECONDS EXPIRED WITHOUT MOVING -> DEFEAT_LAUNCH_TIMEOUT):
+   - Triggered the EXACT frame launchTimer <= 0.00 without meeting the Valid Launch condition:
+     * Immediately lock all motorcycle input controls.
+     * Play a realistic comedic engine sputter + metallic stall-out shutoff sound effect while puffing one last gray smoke cloud from the exhaust and turning off the bike's headlight.
+     * Fire a dedicated, zero-cutoff Persian stall defeat voice line (with music ducking): "خوابت برد حاجی؟ دستت رو نذاشتی رو گاز و موتور خاموش شد!".
+     * Trigger the signature Heavy Slam-Down Impact Animation + 200ms Screen Shake + metallic thud SFX to present the dedicated Defeat Overlay:
+       - Header Banner: "باختی! از حرکت جا موندی" (bold crimson-amber arcade badge).
+       - Character Illustration Card: Cleanly centered, zero-cropped Resting & Repair ("خسته / بررسی موتور") curly-haired rider sprite sitting with wrench and toolbox (object-fit contain, equal inner padding).
+       - Explicit Failure Reason Box:
+         * "دلیل باخت: تو مهلت ۳ ثانیه‌ای دستت رو روی موتور نذاشتی و حرکت نکردی؛ موتور سر خط شروع خاموش شد!"
+       - Action Buttons (both 100% functional):
+         * "تلاش مجدد" (Primary glowing amber/red button): Instantly resets the bike cleanly to the exterior garage exit ramp (0/300m, 0000 odometer, fresh 3.0s launch countdown, full fuel) so the player can immediately nail the launch without sitting through slow reloads!
+         * "بازگشت به گاراژ" (Secondary dark frosted button): Smoothly returns straight to Screen 1 (GARAGE_HOME) with all coins preserved.
+
+5. UNIFIED GARAGE RETURN BUTTONS ACROSS ALL GAMEPLAY OVERLAYS:
+   - Add a clean, working "بازگشت به گاراژ" button to:
+     * The Pause Overlay (PAUSED)
+     * The Crash / Out-of-Fuel Defeat Overlay (DEFEAT_CRASH)
+     * The Stage Clear Victory Overlay (VICTORY)
+   - Whenever the player finishes Stage 1 or returns to the Garage, ensure any coins collected during that run are safely banked into localStorage (never double-counted) and immediately visible in the Garage coin pill.
+
+SECTION 7: TECHNICAL EXCELLENCE, PERFORMANCE & VERIFICATION CHECKLIST
+Before completing your build, run thorough visual and functional verification on mobile landscape viewports (such as 844x390 and 915x412) and desktop landscape to confirm EVERY SINGLE ITEM below:
+1. ZERO console errors, ZERO uncaught promise rejections, and ZERO broken image paths.
+2. Startup Preloader fully decodes Images A, B/bike sprites, C/showcase sprites, D/garage exit, HUD controls, and all rider poses before revealing Screen 1 (0ms pop-in).
+3. Screen 1 (Garage Home Hub) renders Image A cleanly, displays the live idling rider on Honda CG 125 grounded on the concrete floor, shows ONLY real working buttons (zero dead lobby buttons), and shows live dynamically updated "سرعت / شتاب / تعادل" stat bars.
+4. Screen 2 (Workshop) opens smoothly, displays interactive clickable callouts ("انجین", "کمک‌فنر", "اگزوز", "تایر") on the left Honda showcase, and ALL THREE tabs ("ارتقای قطعات", "تنظیمات فیزیک LIVE", "تنظیمات بازی") plus ALL FOUR footer buttons ("ذخیره تنظیمات", "ریست به پیش‌فرض", "کپی کد تنظیمات JSON", "بازگشت") genuinely work and persist across page reloads via localStorage.
+5. Upgrading any part deducts real coins, blocks purchase cleanly if coins are insufficient, updates the visual pip bar + callout spark + bike stat bars, and measurably changes real Planck.js physics and exhaust audio in Stage 1.
+6. Adjusting any Live Physics slider (Motor Torque, Spring Frequency, Tire Friction, Air Control) measurably changes real Planck.js motorcycle handling in Stage 1 without re-introducing wheel clipping or breaking wheelies.
+7. Pressing "شروع رانندگی" smoothly rolls the Honda out the right shutter door of Image A, transitions seamlessly to Image D anchored at Stage 1 0m, and initiates the exact 3.0-second Launch Countdown.
+8. Touching Gas and launching within 3 seconds smoothly cancels the countdown and starts the normal 300m Stage 1 run with zero regressions to checkpoints, milestone stones, wheelies, slow-mo jumps, or the edge-to-edge finish gate.
+9. Letting the 3.0-second countdown hit 0 without moving cleanly stalls the engine, fires the Persian stall dialogue without cutoff, slams down the dedicated "باختی! از حرکت جا موندی" defeat panel with screen shake and centered character card, and both "تلاش مجدد" and "بازگشت به گاراژ" reset cleanly every single time.
+10. High-refresh-rate mobile performance remains silky smooth (60-120 FPS) with zero memory leaks across repeated Garage to Stage 1 loops.

@@ -1,0 +1,6 @@
+{
+  "name": "CG 125 Physics Sandbox",
+  "description": "2D realistic motorcycle physics and articulated IK rider proving ground built with PixiJS v8 and Planck.js.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

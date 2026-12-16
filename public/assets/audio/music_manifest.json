@@ -1,0 +1,26 @@
+{
+  "source": "offline-retro-dahe-shasti-synth",
+  "lyriaStatus": "quota_429_paid_key_declined",
+  "tracks": [
+    {
+      "id": "music_lobby",
+      "file": "/assets/audio/music_lobby.mp3",
+      "bpm": 94
+    },
+    {
+      "id": "music_gameplay_cruise",
+      "file": "/assets/audio/music_gameplay_cruise.mp3",
+      "bpm": 114
+    },
+    {
+      "id": "music_gameplay_intense",
+      "file": "/assets/audio/music_gameplay_intense.mp3",
+      "bpm": 136
+    },
+    {
+      "id": "music_victory",
+      "file": "/assets/audio/music_victory.mp3",
+      "bpm": 118
+    }
+  ]
+}
